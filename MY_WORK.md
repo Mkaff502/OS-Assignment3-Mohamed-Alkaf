@@ -298,20 +298,27 @@
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+The starter run reported 0 of 35 context switches, 0 of 15 completed processes, and 0 of 54,080 ms of service. The run showed exceptions in the CPU workers while accessing the shared queue. A separate possible race occurs when two CPUs both read the same context-switch count before either writes back. The read and write can overlap in a real run because the scheduler can switch threads between those operations, and the timing varies across runs.
 
 Verification block of the **original starter**:
 ```
-[Paste the verification block (or the exception/watchdog message) of the starter here]
+  Context switches (quanta executed)     expected 35       observed 0        ? MISMATCH
+  Completed processes                    expected 15       observed 0        ? MISMATCH
+  Total service time (ms)                expected 54080    observed 0        ? MISMATCH
+  Busy-waiting polls (must be 0)         expected 0        observed 0        ?
+Exception in thread "CPU-2" Exception in thread "CPU-1" Exception in thread "CPU-3" java.lang.NullPointerException: Cannot read field "next" because "this.next" is null
 ```
 
 Verification block of **my final version**:
 ```
-[Paste the verification block of your final version here (all lines ✔)]
+  Context switches (quanta executed)     expected 35       observed 35       ?
+  Completed processes                    expected 15       observed 15       ?
+  Total service time (ms)                expected 54080    observed 54080    ?
+  Busy-waiting polls (must be 0)         expected 0        observed 0        ?
 ```
 
 **Explanation of the timeline:**
-[Explain the lost update step by step.]
+For example, CPU-1 reads 12 and pauses, CPU-2 reads 12 and pauses, CPU-1 writes 13, then CPU-2 writes 13. Two quanta ran, but the counter advanced only once.
 
 ## Question 2: Critical Sections and Lock Granularity
 
@@ -321,12 +328,14 @@ Verification block of **my final version**:
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+The queue lock protects all accesses to both queue structures, including the snapshot iteration. Each statistics counter has its own lock, shared by its updater and getter, so unrelated updates can proceed concurrently at the cost of having three locks to track. The queue has its own lock because queue operations and statistics updates do not need to happen as a single critical section. The locks guarantee mutual exclusion and release in finally blocks, while the default non-fair policy permits barging and does not guarantee bounded waiting.
 
 | Critical section (variable / method) | Lock used | Why it needs protection |
 |---|---|---|
-| [e.g., `ReadyQueue.poll()`] | [lock name] | [reason] |
-| [...] | [...] | [...] |
+| Queue add, poll, processOf, snapshot | queueLock | Keep the FIFO and lookup map consistent |
+| Context switch increment and read | contextLock | Serialize updates and reads of the quantum count |
+| Completion increment and read | completedLock | Keep the shutdown condition consistent |
+| Service time addition and read | serviceLock | Prevent lost service time updates |
 
 ## Question 3: Busy Waiting vs Semaphore
 
@@ -336,7 +345,7 @@ Verification block of **my final version**:
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+The starter retries after sleeping 20 ms when the queue is empty, which adds wakeups and delays dispatch when work arrives during the sleep. The recorded starter run showed 0 polls because the queue failures stopped the CPU workers. The semaphore starts at zero and has 15 permits after the initial adds, before the workers start, with each permit representing a process available for a CPU to claim. When the last process completes, releasing one shutdown permit per CPU wakes any blocked workers so they can see the completion count and exit.
 
 ## Question 4: Classical Problems and Deadlock
 
@@ -347,13 +356,13 @@ Verification block of **my final version**:
 **Your Answer:** *(3-5 sentences)*
 
 **Classical problem and roles**:
-[Name the problem; who is the producer, who is the consumer?]
+This is the producer-consumer problem: main produces the initial entries, and each CPU consumes entries and produces new ones when it requeues unfinished processes.
 
 **Semaphores for a bounded queue (name and initial value)**:
-[Name the three semaphores and their initial values.]
+For a capacity of K, empty starts at K, full starts at 0, and mutex starts at 1.
 
 **Deadlock scenario and prevention**:
-[Describe the scenario and the necessary condition you would break.]
+If a producer holds mutex while waiting on empty in a full queue, a consumer cannot acquire mutex to free a slot. Waiting on empty or full before taking mutex prevents that circular wait.
 
 ## Summary
 
