@@ -133,16 +133,13 @@
 ## Your Development Log
 
 ### Entry 1 - November 26, 2026, afternoon (UTC+3)
-**What I did**:
+**Work completed:** Recorded the starter failure, protected the queue and statistics, and replaced polling with a counting semaphore.
 
-**Details**:
+**Details:** Saved the starter output and verified five passing final runs. Each synchronization feature has a separate commit.
 
-**Challenges**:
+**Challenge and solution:** Concurrent queue access caused exceptions. A queue lock protects both data structures, and shutdown permits wake the workers after the final process completes.
 
-**Solution**:
-
-**Time spent**:
-
+**Time spent:** Approximately 15 minutes.
 ---
 
 ### Entry 2 - [Date and Time]
