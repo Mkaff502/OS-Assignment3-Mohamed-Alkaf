@@ -32,11 +32,11 @@
 
 | Field | Your Answer |
 |-------|-------------|
-| **Full Name** | [Write your full name here] |
-| **Student ID** | [Write your student ID here] |
-| **University Email** | [yourid]@std.psau.edu.sa |
-| **GitHub Username** | [your-github-username] |
-| **Repository Link** | [Paste your repository link here] |
+| **Full Name** | Mohamed Alkaf |
+| **Student ID** | 446052502 |
+| **University Email** | 446052502@std.psau.edu.sa |
+| **GitHub Username** | Mkaff502 |
+| **Repository Link** | https://github.com/Mkaff502/OS-Assignment3-Mohamed-Alkaf |
  
 ---
 
@@ -132,7 +132,7 @@
 
 ## Your Development Log
 
-### Entry 1 - [Date and Time]
+### Entry 1 - November 26, 2026, afternoon (UTC+3)
 **What I did**:
 
 **Details**:
